@@ -32,91 +32,39 @@
       padding: 16px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
-    .badge {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 20px;
-      line-height: 1.25;
-    }
-    .sub {
-      margin-top: 4px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .tabs {
+    .badge { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 20px; line-height: 1.25; }
+    .sub { margin-top: 4px; font-size: 14px; color: var(--muted); }
+    .controls, .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 10px;
     }
-    button, .btn {
-      font-family: inherit;
-      cursor: pointer;
-    }
-    .nav-btn {
+    button, .btn { font-family: inherit; cursor: pointer; }
+    .nav-btn, .tab {
       padding: 9px 12px;
       border-radius: 11px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
     }
-    .tab {
-      padding: 9px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .tab.active-apple {
-      background: var(--accent);
-      border-color: transparent;
-      color: #fff;
-    }
-    .tab.active-spotify {
-      background: var(--spotify);
-      border-color: transparent;
-      color: #08140c;
-    }
+    .tab.active-apple { background: var(--accent); border-color: transparent; color: #fff; }
+    .tab.active-spotify { background: var(--spotify); border-color: transparent; color: #08140c; }
     .player-wrap {
       margin-top: 12px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #0b0910;
-      min-height: 180px;
+      padding: 12px;
     }
-    iframe {
-      width: 100%;
-      border: 0;
-      display: block;
-    }
-    .fallback {
-      padding: 20px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    .playlist {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    iframe { width: 100%; border: 0; display: block; border-radius: 10px; }
+    audio { width: 100%; margin-top: 10px; }
+    .status { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .playlist { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
     .track-item {
       display: flex;
       justify-content: space-between;
@@ -135,42 +83,20 @@
       background: rgba(250, 36, 60, 0.16);
       font-weight: 600;
     }
-    .links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
+    .links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 12px; border-radius: 12px; text-decoration: none;
+      font-weight: 600; font-size: 14px; color: #fff;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
     }
-    .btn.apple {
-      grid-column: 1 / -1;
-      background: var(--accent);
-      border-color: transparent;
-    }
-    .btn.yandex {
-      grid-column: 1 / -1;
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .btn.apple { grid-column: 1 / -1; background: var(--accent); border-color: transparent; }
+    .btn.yandex { grid-column: 1 / -1; background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="badge">🐾 ИГЛЫЩ • ПЛЕЙЛИСТ APPLE MUSIC + SPOTIFY</div>
+    <div class="badge">🐾 ИГЛЫЩ • АВТОПОИСК APPLE MUSIC (PL)</div>
     <h1 id="title">Undead Funeral March</h1>
     <div class="sub" id="meta">Ugress · Undead Funeral March (EP)</div>
 
@@ -198,48 +124,12 @@
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      if (tg.themeParams && tg.themeParams.bg_color) {
-        document.documentElement.style.setProperty("--bg", tg.themeParams.bg_color);
-      }
-    }
+    if (tg) { tg.ready(); tg.expand(); }
 
     const DEFAULT_TRACKS = [
-      {
-        title: "Undead Funeral March",
-        artist: "Ugress",
-        album: "Undead Funeral March (EP)",
-        am: "https://music.apple.com/pl/album/undead-funeral-march/490499534?i=490499538",
-        am_embed: "https://embed.music.apple.com/pl/album/undead-funeral-march/490499534?i=490499538",
-        sp: "https://open.spotify.com/search/Ugress%20Undead%20Funeral%20March",
-        sp_embed: "",
-        ym: "https://music.yandex.ru/album/6282029/track/46550961",
-        artist_url: "https://music.apple.com/pl/artist/ugress/414617370"
-      },
-      {
-        title: "Luftslott",
-        artist: "Ugress",
-        album: "Luftslott - EP (2011)",
-        am: "https://music.apple.com/pl/album/luftslott-ep/6282029",
-        am_embed: "https://embed.music.apple.com/pl/album/luftslott-ep/6282029",
-        sp: "https://open.spotify.com/search/Ugress%20Luftslott",
-        sp_embed: "",
-        ym: "https://music.yandex.ru/album/6282029",
-        artist_url: "https://music.apple.com/pl/artist/ugress/414617370"
-      },
-      {
-        title: "Kosmonaut",
-        artist: "Ugress",
-        album: "Kosmonaut",
-        am: "https://music.apple.com/pl/artist/ugress/414617370",
-        am_embed: "",
-        sp: "https://open.spotify.com/search/Ugress%20Kosmonaut",
-        sp_embed: "",
-        ym: "https://music.yandex.ru",
-        artist_url: "https://music.apple.com/pl/artist/ugress/414617370"
-      }
+      { title: "Undead Funeral March", artist: "Ugress", album: "Undead Funeral March (EP)", am: "https://music.apple.com/pl/album/undead-funeral-march/490499534?i=490499538", am_embed: "https://embed.music.apple.com/pl/album/undead-funeral-march/490499534?i=490499538", sp: "https://open.spotify.com/search/Ugress%20Undead%20Funeral%20March", ym: "https://music.yandex.ru/album/6282029/track/46550961", artist_url: "https://music.apple.com/pl/artist/ugress/414617370" },
+      { title: "Luftslott", artist: "Ugress", album: "Luftslott - EP (2011)", am: "", am_embed: "", sp: "https://open.spotify.com/search/Ugress%20Luftslott", ym: "https://music.yandex.ru/album/6282029", artist_url: "https://music.apple.com/pl/artist/ugress/414617370" },
+      { title: "Kosmonaut", artist: "Ugress", album: "Kosmonaut", am: "", am_embed: "", sp: "https://open.spotify.com/search/Ugress%20Kosmonaut", ym: "https://music.yandex.ru", artist_url: "https://music.apple.com/pl/artist/ugress/414617370" }
     ];
 
     const q = new URLSearchParams(window.location.search);
@@ -248,12 +138,11 @@
     if (rawTracks) {
       try {
         const parsed = JSON.parse(rawTracks);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          tracks = parsed;
-        }
+        if (Array.isArray(parsed) && parsed.length) tracks = parsed;
       } catch (_) {}
     }
 
+    const cache = new Map();
     let currentIdx = Math.max(0, Math.min(tracks.length - 1, parseInt(q.get("track") || "0", 10) || 0));
     let source = "apple";
 
@@ -261,17 +150,40 @@
       const cand = (raw || "").trim();
       if (/^https:\/\/embed\.music\.apple\.com\//.test(cand)) return cand;
       const m = (url || "").match(/music\.apple\.com\/([a-z]{2})\/(album|song|playlist)\/[^?#]*?(\d+)(\?i=\d+)?/i);
-      if (!m) return "";
-      const [, cc, kind, id, iParam] = m;
-      return `https://embed.music.apple.com/${cc}/${kind}/${id}${iParam || ""}`;
+      return m ? `https://embed.music.apple.com/${m[1]}/${m[2]}/${m[3]}${m[4] || ""}` : "";
     }
 
     function toSpotifyEmbed(raw, url) {
-      const cand = (raw || "").trim();
-      if (/^https:\/\/open\.spotify\.com\/embed\//.test(cand)) return cand;
       const m = (url || "").match(/open\.spotify\.com\/(track|album|playlist|episode)\/([A-Za-z0-9]+)/i);
-      if (!m) return "";
-      return `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`;
+      return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0` : "";
+    }
+
+    async function resolveItunes(track) {
+      const key = `${track.artist}|${track.title}`.toLowerCase();
+      if (cache.has(key)) return cache.get(key);
+      const term = encodeURIComponent(`${track.artist} ${track.title}`);
+      const url = `https://itunes.apple.com/search?term=${term}&country=pl&media=music&entity=song&limit=5`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const results = Array.isArray(data.results) ? data.results : [];
+        const artistLow = (track.artist || "").toLowerCase();
+        const titleLow = (track.title || "").toLowerCase();
+        const match = results.find(r =>
+          String(r.artistName || "").toLowerCase().includes(artistLow) &&
+          String(r.trackName || "").toLowerCase().includes(titleLow)
+        ) || results[0] || null;
+        const info = match ? {
+          url: match.trackViewUrl || "",
+          preview: match.previewUrl || "",
+          collection: match.collectionName || ""
+        } : null;
+        cache.set(key, info);
+        return info;
+      } catch (_) {
+        cache.set(key, null);
+        return null;
+      }
     }
 
     function renderPlaylist() {
@@ -282,80 +194,81 @@
         btn.type = "button";
         btn.className = "track-item" + (idx === currentIdx ? " active" : "");
         btn.innerHTML = `<span>${idx + 1}. ${t.artist} — ${t.title}</span><span>${idx === currentIdx ? "▶" : "♪"}</span>`;
-        btn.addEventListener("click", () => {
-          currentIdx = idx;
-          render();
-        });
+        btn.addEventListener("click", () => { currentIdx = idx; render(); });
         box.appendChild(btn);
       });
     }
 
-    function render() {
+    async function render() {
       const t = tracks[currentIdx] || DEFAULT_TRACKS[0];
-      const appleEmbed = toAppleEmbed(t.am_embed, t.am);
-      const spotifyEmbed = toSpotifyEmbed(t.sp_embed, t.sp);
-
       document.getElementById("title").textContent = t.title || "Track";
       document.getElementById("meta").textContent = `${t.artist || "Ugress"} · ${t.album || ""}`;
-      document.getElementById("amLink").href = t.am || "https://music.apple.com/pl/";
       document.getElementById("spLink").href = t.sp || "https://open.spotify.com/";
-      document.getElementById("artLink").href = t.artist_url || t.am || "https://music.apple.com/pl/";
+      document.getElementById("artLink").href = t.artist_url || "https://music.apple.com/pl/";
       document.getElementById("ymLink").href = t.ym || "https://music.yandex.ru";
 
-      const tabApple = document.getElementById("tabApple");
-      const tabSpotify = document.getElementById("tabSpotify");
-      tabApple.className = "tab" + (source === "apple" ? " active-apple" : "");
-      tabSpotify.className = "tab" + (source === "spotify" ? " active-spotify" : "");
+      document.getElementById("tabApple").className = "tab" + (source === "apple" ? " active-apple" : "");
+      document.getElementById("tabSpotify").className = "tab" + (source === "spotify" ? " active-spotify" : "");
 
       const box = document.getElementById("playerBox");
-      box.innerHTML = "";
+      box.innerHTML = '<div class="status">Ищу трек в каталоге Apple Music (PL)…</div>';
 
+      let amUrl = (t.am || "").trim();
+      let amEmbed = toAppleEmbed(t.am_embed, amUrl);
+      let previewUrl = "";
+
+      if (!amEmbed) {
+        const found = await resolveItunes(t);
+        if (found) {
+          if (!amUrl && found.url) amUrl = found.url;
+          amEmbed = toAppleEmbed("", found.url);
+          previewUrl = found.preview || "";
+        }
+      }
+
+      document.getElementById("amLink").href = amUrl || t.artist_url || "https://music.apple.com/pl/";
+
+      box.innerHTML = "";
       if (source === "apple") {
-        if (!appleEmbed) {
-          box.innerHTML = '<div class="fallback">Для этого трека нет виджета Apple Music.<br />Нажми « Открыть в Apple Music» ниже или переключись на Spotify.</div>';
-        } else {
+        if (amEmbed) {
           const ifr = document.createElement("iframe");
-          ifr.src = appleEmbed;
+          ifr.src = amEmbed;
           ifr.height = "175";
           ifr.allow = "autoplay *; encrypted-media *; fullscreen *; clipboard-write";
-          ifr.sandbox = "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation";
           box.appendChild(ifr);
         }
+        if (previewUrl) {
+          const aud = document.createElement("audio");
+          aud.controls = true;
+          aud.src = previewUrl;
+          box.appendChild(aud);
+          const st = document.createElement("div");
+          st.className = "status";
+          st.textContent = "Найдено через автопоиск (ниже превью 30 сек, полная версия — в Apple Music).";
+          box.appendChild(st);
+        } else if (!amEmbed) {
+          box.innerHTML = '<div class="status">В каталоге PL автопоиск не вернул трек. Открой страницу артиста или переключись на Spotify.</div>';
+        }
       } else {
-        if (!spotifyEmbed) {
-          box.innerHTML = '<div class="fallback">Для этого трека указан поиск в Spotify.<br />Нажми кнопку «🟢 Spotify» ниже.</div>';
-        } else {
+        const spEmbed = toSpotifyEmbed(t.sp_embed, t.sp);
+        if (spEmbed) {
           const ifr = document.createElement("iframe");
-          ifr.src = spotifyEmbed;
+          ifr.src = spEmbed;
           ifr.height = "152";
           ifr.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-          ifr.loading = "lazy";
           box.appendChild(ifr);
+        } else {
+          box.innerHTML = '<div class="status">Для Spotify нужен прямой track/album ID. Нажми «🟢 Spotify» ниже.</div>';
         }
       }
 
       renderPlaylist();
     }
 
-    document.getElementById("prevBtn").addEventListener("click", () => {
-      currentIdx = (currentIdx - 1 + tracks.length) % tracks.length;
-      render();
-    });
-
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      currentIdx = (currentIdx + 1) % tracks.length;
-      render();
-    });
-
-    document.getElementById("tabApple").addEventListener("click", () => {
-      source = "apple";
-      render();
-    });
-
-    document.getElementById("tabSpotify").addEventListener("click", () => {
-      source = "spotify";
-      render();
-    });
+    document.getElementById("prevBtn").addEventListener("click", () => { currentIdx = (currentIdx - 1 + tracks.length) % tracks.length; render(); });
+    document.getElementById("nextBtn").addEventListener("click", () => { currentIdx = (currentIdx + 1) % tracks.length; render(); });
+    document.getElementById("tabApple").addEventListener("click", () => { source = "apple"; render(); });
+    document.getElementById("tabSpotify").addEventListener("click", () => { source = "spotify"; render(); });
 
     render();
   </script>
