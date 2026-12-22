@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Иглыщ — Плеер</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #121018;
+      --card: #1d1926;
+      --accent: #ff2d55;
+      --text: #f6f4fa;
+      --muted: #b4acc7;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .badge {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+    .sub {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .player-wrap {
+      margin-top: 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b0910;
+      min-height: 220px;
+    }
+    iframe {
+      width: 100%;
+      height: 240px;
+      border: 0;
+      display: block;
+    }
+    .fallback {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+    .btn.primary {
+      grid-column: 1 / -1;
+      background: var(--accent);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">🐾 ИГЛЫЩ • MINI APP PLAYER</div>
+    <h1 id="title">Undead Funeral March</h1>
+    <div class="sub" id="meta">Ugress · Luftslott - EP (2011)</div>
+
+    <div class="player-wrap" id="playerBox">
+      <div class="fallback" id="fallback">
+        Виджет Яндекс.Музыки ещё не привязан к этому треку.<br />
+        Нажми кнопку ниже, чтобы открыть трек в сервисе.
+      </div>
+    </div>
+
+    <div class="links">
+      <a class="btn primary" id="ymLink" href="#" target="_blank" rel="noopener">▶ Открыть в Яндекс.Музыке</a>
+      <a class="btn" id="amLink" href="#" target="_blank" rel="noopener"> Apple Music</a>
+      <a class="btn" id="spLink" href="#" target="_blank" rel="noopener">🟢 Spotify</a>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.themeParams && tg.themeParams.bg_color) {
+        document.documentElement.style.setProperty("--bg", tg.themeParams.bg_color);
+      }
+    }
+
+    const q = new URLSearchParams(window.location.search);
+    const title = q.get("title") || "Undead Funeral March";
+    const artist = q.get("artist") || "Ugress";
+    const album = q.get("album") || "Luftslott - EP (2011)";
+    const iframeSrc = (q.get("iframe") || "").trim();
+    const ymUrl = q.get("ym") || "https://music.yandex.ru/album/6282029/track/46550961";
+    const amUrl = q.get("am") || "https://music.apple.com/ru/song/undead-funeral-march/490499538";
+    const spUrl = q.get("sp") || "https://open.spotify.com/search/Ugress%20Undead%20Funeral%20March";
+
+    document.getElementById("title").textContent = title;
+    document.getElementById("meta").textContent = `${artist} · ${album}`;
+    document.getElementById("ymLink").href = ymUrl;
+    document.getElementById("amLink").href = amUrl;
+    document.getElementById("spLink").href = spUrl;
+
+    if (/^https:\/\/music\.yandex\.(ru|com)\/iframe\//.test(iframeSrc)) {
+      const box = document.getElementById("playerBox");
+      box.innerHTML = "";
+      const ifr = document.createElement("iframe");
+      ifr.src = iframeSrc;
+      ifr.allow = "autoplay; clipboard-write";
+      ifr.loading = "eager";
+      box.appendChild(ifr);
+    }
+  </script>
+</body>
+</html>
