@@ -9,10 +9,11 @@
     :root {
       --bg: #121018;
       --card: #1d1926;
-      --accent: #ff2d55;
+      --accent: #fa243c;
+      --spotify: #1db954;
       --text: #f6f4fa;
       --muted: #b4acc7;
-      --border: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; }
     body {
@@ -23,7 +24,7 @@
       color: var(--text);
     }
     .card {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
@@ -46,18 +47,42 @@
       font-size: 14px;
       color: var(--muted);
     }
-    .player-wrap {
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       margin-top: 14px;
+    }
+    .tab {
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active-apple {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+    .tab.active-spotify {
+      background: var(--spotify);
+      border-color: transparent;
+      color: #08140c;
+    }
+    .player-wrap {
+      margin-top: 12px;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #0b0910;
-      min-height: 220px;
-      position: relative;
+      min-height: 180px;
     }
     iframe {
       width: 100%;
-      height: 240px;
       border: 0;
       display: block;
     }
@@ -88,30 +113,37 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
     }
-    .btn.primary {
+    .btn.apple {
       grid-column: 1 / -1;
       background: var(--accent);
       border-color: transparent;
+    }
+    .btn.yandex {
+      grid-column: 1 / -1;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="badge">🐾 ИГЛЫЩ • MINI APP PLAYER</div>
+    <div class="badge">🐾 ИГЛЫЩ • APPLE MUSIC + SPOTIFY</div>
     <h1 id="title">Undead Funeral March</h1>
     <div class="sub" id="meta">Ugress · Luftslott - EP (2011)</div>
 
-    <div class="player-wrap" id="playerBox">
-      <div class="fallback" id="fallback">
-        Загружаю виджет Яндекс.Музыки…<br />
-        Если он не появится, нажми кнопку ниже.
-      </div>
+    <div class="tabs">
+      <button class="tab active-apple" id="tabApple" type="button"> Apple Music (основной)</button>
+      <button class="tab" id="tabSpotify" type="button">🟢 Spotify</button>
     </div>
 
+    <div class="player-wrap" id="playerBox"></div>
+
     <div class="links">
-      <a class="btn primary" id="ymLink" href="#" target="_blank" rel="noopener">▶ Открыть в Яндекс.Музыке</a>
-      <a class="btn" id="amLink" href="#" target="_blank" rel="noopener"> Apple Music</a>
+      <a class="btn apple" id="amLink" href="#" target="_blank" rel="noopener"> Открыть в Apple Music</a>
       <a class="btn" id="spLink" href="#" target="_blank" rel="noopener">🟢 Spotify</a>
+      <a class="btn" id="shLink" href="#" target="_blank" rel="noopener">🎧 Поделиться / Артист</a>
+      <a class="btn yandex" id="ymLink" href="#" target="_blank" rel="noopener">Яндекс.Музыка (только ссылка)</a>
     </div>
   </div>
 
@@ -129,40 +161,86 @@
     const title = q.get("title") || "Undead Funeral March";
     const artist = q.get("artist") || "Ugress";
     const album = q.get("album") || "Luftslott - EP (2011)";
-    const ymUrl = q.get("ym") || "https://music.yandex.ru/album/6282029/track/46550961";
-    const amUrl = q.get("am") || "https://music.apple.com/ru/song/undead-funeral-march/490499538";
+    const amUrl = q.get("am") || "https://music.apple.com/pl/song/undead-funeral-march/490499538";
     const spUrl = q.get("sp") || "https://open.spotify.com/search/Ugress%20Undead%20Funeral%20March";
+    const ymUrl = q.get("ym") || "https://music.yandex.ru/album/6282029/track/46550961";
 
-    let iframeSrc = (q.get("iframe") || "").trim();
-    if (!iframeSrc) {
-      const mTrack = ymUrl.match(/album\/(\d+)\/track\/(\d+)/);
-      const mAlbum = ymUrl.match(/album\/(\d+)/);
-      if (mTrack) {
-        iframeSrc = `https://music.yandex.ru/iframe/#track/${mTrack[2]}/${mTrack[1]}`;
-      } else if (mAlbum) {
-        iframeSrc = `https://music.yandex.ru/iframe/#album/${mAlbum[1]}`;
+    function toAppleEmbed(raw, url) {
+      const cand = (raw || "").trim();
+      if (/^https:\/\/embed\.music\.apple\.com\//.test(cand)) return cand;
+      const m = (url || "").match(/music\.apple\.com\/([a-z]{2})\/(album|song|playlist)\/[^?#]*?(\d+)(?:\?i=(\d+))?/i);
+      if (!m) return "";
+      const [, cc, kind, id, songId] = m;
+      if (kind === "song" && songId) {
+        return `https://embed.music.apple.com/${cc}/album/track/${id}?i=${songId}`;
       }
+      if (kind === "song") {
+        return `https://embed.music.apple.com/${cc}/song/${id}`;
+      }
+      return `https://embed.music.apple.com/${cc}/${kind}/${id}`;
     }
+
+    function toSpotifyEmbed(raw, url) {
+      const cand = (raw || "").trim();
+      if (/^https:\/\/open\.spotify\.com\/embed\//.test(cand)) return cand;
+      const m = (url || "").match(/open\.spotify\.com\/(track|album|playlist|episode)\/([A-Za-z0-9]+)/i);
+      if (!m) return "";
+      return `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`;
+    }
+
+    const appleEmbed = toAppleEmbed(q.get("am_embed"), amUrl);
+    const spotifyEmbed = toSpotifyEmbed(q.get("sp_embed"), spUrl);
 
     document.getElementById("title").textContent = title;
     document.getElementById("meta").textContent = `${artist} · ${album}`;
-    document.getElementById("ymLink").href = ymUrl;
     document.getElementById("amLink").href = amUrl;
     document.getElementById("spLink").href = spUrl;
+    document.getElementById("shLink").href = amUrl;
+    document.getElementById("ymLink").href = ymUrl;
 
     const box = document.getElementById("playerBox");
-    if (/^https:\/\/music\.yandex\.(ru|com)\/iframe\//.test(iframeSrc)) {
+    const tabApple = document.getElementById("tabApple");
+    const tabSpotify = document.getElementById("tabSpotify");
+
+    function renderSource(source) {
+      tabApple.className = "tab" + (source === "apple" ? " active-apple" : "");
+      tabSpotify.className = "tab" + (source === "spotify" ? " active-spotify" : "");
       box.innerHTML = "";
-      const ifr = document.createElement("iframe");
-      ifr.src = iframeSrc;
-      ifr.allow = "autoplay; clipboard-write";
-      ifr.loading = "eager";
-      ifr.onerror = () => {
-        box.innerHTML = '<div class="fallback">Яндекс.Музыка не разрешила встроить виджет в это окно.<br />Открой трек по кнопке ниже.</div>';
-      };
-      box.appendChild(ifr);
+
+      if (source === "apple") {
+        if (!appleEmbed) {
+          box.innerHTML = '<div class="fallback">Виджет Apple Music недоступен для этой ссылки.<br />Открой трек кнопкой « Открыть в Apple Music» ниже.</div>';
+          return;
+        }
+        const ifr = document.createElement("iframe");
+        ifr.src = appleEmbed;
+        ifr.height = "175";
+        ifr.allow = "autoplay *; encrypted-media *; fullscreen *; clipboard-write";
+        ifr.sandbox = "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation";
+        box.appendChild(ifr);
+      } else {
+        if (!spotifyEmbed) {
+          box.innerHTML = '<div class="fallback">Для этого трека пока указан поиск в Spotify.<br />Нажми кнопку «🟢 Spotify» ниже.</div>';
+          return;
+        }
+        const ifr = document.createElement("iframe");
+        ifr.src = spotifyEmbed;
+        ifr.height = "152";
+        ifr.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        ifr.loading = "lazy";
+        box.appendChild(ifr);
+      }
+    }
+
+    tabApple.addEventListener("click", () => renderSource("apple"));
+    tabSpotify.addEventListener("click", () => renderSource("spotify"));
+
+    if (appleEmbed) {
+      renderSource("apple");
+    } else if (spotifyEmbed) {
+      renderSource("spotify");
     } else {
-      box.innerHTML = '<div class="fallback">Виджет не привязан.<br />Открой трек по кнопке ниже.</div>';
+      renderSource("apple");
     }
   </script>
 </body>
